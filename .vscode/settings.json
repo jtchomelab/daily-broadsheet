@@ -1,0 +1,21 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}"
+  ],
+  "cSpell.words": [
+    "All Blacks",
+    "Fiorentina",
+    "genai",
+    "injur",
+    "fractur",
+    "Knicks",
+    "milb",
+    "Mocs",
+    "postgame",
+    "pydantic",
+    "Serie",
+    "standfirst",
+    "trafilatura"
+  ]
+}

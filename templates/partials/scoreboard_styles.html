@@ -1,0 +1,135 @@
+<style>
+    .scoreboard-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 12px 0;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .scoreboard-controls select {
+      min-width: 150px;
+      padding: 6px 8px;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .score-card {
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--subtle-rule);
+      border-left: 3px solid var(--rule);
+      background: var(--bg);
+    }
+
+    .score-card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--subtle-rule);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .score-card-header time {
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0;
+      text-align: right;
+      text-transform: none;
+    }
+
+    .score-card-visual {
+      padding-top: 5px;
+    }
+
+    .score-team-row {
+      display: grid;
+      grid-template-columns: 25px minmax(0, 1fr) 28px;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+    }
+
+    .score-team-logo {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .score-team-name {
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .score-team-points {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .score-team-row:not([data-winner="true"]) .score-team-points {
+      color: var(--muted);
+    }
+
+    .score-card-fallback {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+    }
+
+    .score-card-fallback a {
+      color: var(--ink);
+    }
+
+    .score-card-fallback small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 9px;
+    }
+
+    .score-card-fallback.is-hidden,
+    .score-card.score-logo-unavailable .score-card-visual {
+      display: none;
+    }
+
+    .score-card.score-logo-unavailable .score-card-fallback {
+      display: block;
+    }
+
+    .score-no-results {
+      margin: 10px 0 0;
+      font-style: italic;
+    }
+
+    @media (max-width: 520px) {
+      .scoreboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+</style>

@@ -1,0 +1,60 @@
+{% if sec.scores %}
+<div class="edition-list">
+  <h3>Recent Scores</h3>
+  <p class="byline">
+    Issue window: {{ sec.score_window.start }} – {{ sec.score_window.end }}
+  </p>
+  <div class="scoreboard-controls">
+    <label for="sports-filter">Sport</label>
+    <select id="sports-filter">
+      <option value="all">All sports</option>
+      <option value="nba">NBA</option>
+      <option value="nfl">NFL</option>
+      <option value="college-football">College football</option>
+      <option value="nhl">NHL</option>
+      <option value="serie-a">Serie A</option>
+      <option value="premier-league">Premier League</option>
+      <option value="bundesliga">Bundesliga</option>
+      <option value="mls">MLS</option>
+      <option value="milb">MiLB</option>
+      <option value="rugby">Rugby</option>
+    </select>
+  </div>
+  <div class="scoreboard-grid" id="scoreboard-grid">
+    {% for score in sec.scores %}
+    <article class="score-card" data-sport="{{ score.sport_filter|default('other') }}">
+      {% if score.card_available and score.teams|length == 2 %}
+      <div class="score-card-header">
+        <span>{{ score.league }}</span>
+        <time>{{ score.status }} • {{ score.date }}</time>
+      </div>
+      <div class="score-card-visual">
+        {% for team in score.teams %}
+        <div class="score-team-row" data-winner="{{ 'true' if team.winner else 'false' }}">
+          <img class="score-team-logo" src="{{ team.logo }}" alt="" loading="lazy" />
+          <span class="score-team-name">{{ team.short_name }}</span>
+          <strong class="score-team-points">{{ team.score }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="score-card-fallback{% if score.card_available and score.teams|length == 2 %} is-hidden{% endif %}">
+        <strong>{{ score.label }}</strong>:
+        {% if score.url %}
+        <a href="{{ score.url }}" target="_blank" rel="noopener">{{ score.matchup }}</a>
+        {% else %}
+        {{ score.matchup }}
+        {% endif %}
+        <small>{{ score.date }}{% if score.source %} • {{ score.source }}{% endif %}</small>
+      </p>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="score-no-results" id="score-no-results" hidden>No scores for this sport in this issue.</p>
+</div>
+{% elif sec.id == 'sports' %}
+<div class="edition-list">
+  <h3>Recent Scores</h3>
+  <p class="byline">No completed game scores were available for this issue date.</p>
+</div>
+{% endif %}

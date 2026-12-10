@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>
+    {% if active_story %}{{ active_story.headline }} — {% endif %}The Daily Broadsheet
+  </title>
+
+  {% if not eink %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Playfair+Display:wght@700;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  {% endif %}
+
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --ink: #121212;
+      --muted: #4A4A48;
+      --rule: #1A1A1A;
+      --subtle-rule: #CCCCCC;
+      --bias-left: #1D4ED8;
+      --bias-center: #9CA3AF;
+      --bias-right: #B91C1C;
+    }
+
+    body[data-eink="true"] {
+      --bg: #FFFFFF;
+      --ink: #000000;
+      --muted: #111111;
+      --rule: #000000;
+      --subtle-rule: #000000;
+      --bias-left: #000000;
+      --bias-center: #777777;
+      --bias-right: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+      font-size: 17px;
+      line-height: 1.56;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .paper-sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 16px 56px;
+    }
+
+    /* Top Control Strip */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--subtle-rule);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .control-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin: 0;
+    }
+
+    .control-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .control-bar select,
+    .control-bar button,
+    .control-bar a,
+    .nav-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 5px 9px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    /* Masthead */
+    .masthead {
+      text-align: center;
+      padding: 16px 0 10px;
+      border-bottom: 4px double var(--rule);
+    }
+
+    .masthead-super {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .masthead h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 6.8vw, 3.3rem);
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .masthead h1 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .dateline-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 0;
+      margin-top: 10px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .weather-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Section Jump Strip */
+    .section-nav {
+      display: flex;
+      overflow-x: auto;
+      gap: 14px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--subtle-rule);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .section-nav a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    /* Ground News-Style Spectrum Bar */
+    .bias-box {
+      margin: 8px 0 10px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bias-bar {
+      display: flex;
+      width: 100%;
+      height: 7px;
+      border: 1px solid var(--ink);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .bias-seg-left {
+      width: var(--w, 0%);
+      background: var(--bias-left);
+    }
+
+    .bias-seg-center {
+      width: var(--w, 0%);
+      background: var(--bias-center);
+    }
+
+    .bias-seg-right {
+      width: var(--w, 0%);
+      background: var(--bias-right);
+    }
+
+    body[data-eink="true"] .bias-seg-right {
+      background-image: repeating-linear-gradient(45deg, #000 0, #000 2px, #fff 2px, #fff 5px);
+    }
+
+    .bias-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Front Page Sections */
+    .news-section {
+      padding: 18px 0 12px;
+      border-bottom: 3px double var(--rule);
+    }
+
+    .section-header {
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 4px;
+    }
+
+    .section-kicker {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 2px 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .lead-article {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--subtle-rule);
+    }
+
+    .lead-article img,
+    .reader-hero-img {
+      width: 100%;
+      max-height: 380px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 10px;
+      border: 1px solid var(--rule);
+    }
+
+    .lead-article h2 {
+      font-size: 1.6rem;
+      line-height: 1.16;
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+
+    .lead-article h2 a,
+    .secondary-article h3 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .lead-article h2 a:hover,
+    .secondary-article h3 a:hover {
+      text-decoration: underline;
+    }
+
+    .byline {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .lead-summary {
+      margin: 0;
+    }
+
+    .article-preview {
+      position: relative;
+      max-height: 5.8em;
+      overflow: hidden;
+      line-height: 1.45;
+    }
+
+    .article-preview.is-truncated::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 1.6em;
+      background: linear-gradient(to bottom, transparent, var(--bg));
+      content: "";
+      pointer-events: none;
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 3.1rem;
+      line-height: 0.84;
+      padding-right: 8px;
+      padding-top: 3px;
+      font-weight: 700;
+    }
+
+    .read-prompt {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    /* Two Secondary Stories Grid */
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .secondary-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .secondary-article:first-child {
+        padding-right: 18px;
+        border-right: 1px solid var(--subtle-rule);
+      }
+    }
+
+    .secondary-article h3 {
+      font-size: 1.18rem;
+      line-height: 1.22;
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+
+    .secondary-flex {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .secondary-content {
+      flex: 1;
+    }
+
+    .secondary-deck {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .secondary-thumb {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--rule);
+    }
+
+    /* Full In-App Article Reader View */
+    .reader-container {
+      padding-top: 16px;
+    }
+
+    .reader-nav-top {
+      margin-bottom: 14px;
+    }
+
+    .reader-nav-bottom {
+      margin-top: 22px;
+    }
+
+    .feedback-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+      padding: 10px 12px;
+      border-top: 1px solid var(--subtle-rule);
+      border-bottom: 1px solid var(--subtle-rule);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 12px;
+    }
+
+    .feedback-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .feedback-actions button {
+      padding: 5px 9px;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .feedback-actions button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .edition-list {
+      margin: 16px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--rule);
+      list-style: none;
+    }
+
+    .edition-list h3 {
+      margin: 0 0 8px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .edition-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--subtle-rule);
+    }
+
+    .edition-list a {
+      color: var(--ink);
+    }
+
+    .edition-list small {
+      display: block;
+      color: var(--muted);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+    }
+
+    .reader-kicker {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    .reader-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      line-height: 1.12;
+      margin: 0 0 10px;
+      font-weight: 900;
+    }
+
+    .reader-deck {
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--muted);
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    .reader-body p {
+      font-size: 1.08rem;
+      line-height: 1.68;
+      margin: 0 0 16px;
+    }
+
+    .reader-body h3 {
+      margin: 22px 0 8px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .reader-body h4.section-subhead {
+      margin: -2px 0 12px;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.02rem;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .reader-body > section:first-child h3,
+    .reader-body > h3:first-child {
+      margin-top: 0;
+    }
+
+    .framing-box {
+      margin: 24px 0;
+      padding: 14px 16px;
+      border-top: 2px solid var(--rule);
+      border-bottom: 2px solid var(--rule);
+    }
+
+    .framing-box h4,
+    .citations-box h4 {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin: 0 0 10px;
+    }
+
+    .framing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .framing-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .framing-col {
+      padding: 10px;
+      border: 1px solid var(--subtle-rule);
+      font-size: 0.95rem;
+    }
+
+    .framing-tag {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .framing-tag-left {
+      color: var(--bias-left);
+    }
+
+    .framing-tag-right {
+      color: var(--bias-right);
+    }
+
+    body[data-eink="true"] .framing-tag-left,
+    body[data-eink="true"] .framing-tag-right {
+      color: var(--ink);
+    }
+
+    .citations-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .citations-table th,
+    .citations-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--subtle-rule);
+      vertical-align: top;
+    }
+
+    .citations-table th {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .cite-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-bias {
+      display: inline-block;
+      padding: 2px 5px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--ink);
+    }
+
+    .colophon {
+      text-align: center;
+      padding-top: 22px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+  </style>
+  <style>
+    .typeset-progress {
+      margin: 0 0 20px;
+      padding: 14px 18px;
+      border: 1px solid var(--ink);
+      background: #f4f1e8;
+      font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    .typeset-progress[hidden] { display: none; }
+    .typeset-progress-head { display: flex; align-items: center; gap: 10px; }
+    .typeset-progress-head h2 { margin: 0; font-size: 15px; }
+    .typeset-spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #c9c4b8;
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: typeset-spin 0.8s linear infinite;
+    }
+    .typeset-spinner[hidden] { display: none; }
+    @keyframes typeset-spin { to { transform: rotate(360deg); } }
+    .typeset-progress-track {
+      height: 10px;
+      margin: 11px 0 6px;
+      overflow: hidden;
+      border: 1px solid var(--ink);
+      background: #fff;
+    }
+    .typeset-progress-fill {
+      width: 0;
+      height: 100%;
+      background: var(--ink);
+      transition: width 0.25s ease;
+    }
+    .typeset-progress-meta { display: flex; justify-content: space-between; gap: 12px; }
+    .typeset-progress-meta p { margin: 0; font-size: 12px; }
+    .typeset-debug {
+      max-height: 100px;
+      margin: 10px 0 0;
+      padding-left: 20px;
+      overflow-y: auto;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .typeset-timer {
+      margin: 8px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .typeset-timer[hidden] { display: none; }
+    .typeset-open-issue { display: inline-block; margin-top: 9px; font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) {
+      .typeset-spinner { animation-duration: 2s; }
+      .typeset-progress-fill { transition: none; }
+    }
+  </style>
+  {% include "partials/scoreboard_styles.html" %}
+</head>
+<body data-eink="{{ 'true' if eink else 'false' }}">
+  <main class="paper-sheet">
+    <!-- Control Strip -->
+    <div class="control-bar">
+      <form class="control-form" method="get" action="/">
+        <label for="date-select">Edition:</label>
+        <select id="date-select" name="date" onchange="this.form.submit()">
+          {% for d in dates %}
+          <option value="{{ d }}" {% if d == selected_date %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+        {% if eink %}<input type="hidden" name="mode" value="eink" />{% endif %}
+      </form>
+
+      <div class="control-actions">
+        {% set article_param = '&article=' + active_story.id if active_story else '' %}
+        {% if eink %}
+          <a href="/?date={{ selected_date }}{{ article_param }}">Standard Mode</a>
+        {% else %}
+          <a href="/?date={{ selected_date }}{{ article_param }}&mode=eink">E-Ink Mode</a>
+        {% endif %}
+
+        <form class="control-form" method="post" action="/refresh{% if eink %}?mode=eink{% endif %}">
+          <button type="submit">Typeset Today</button>
+        </form>
+      </div>
+    </div>
+
+    {% if job_id %}
+    <section
+      class="typeset-progress"
+      id="typeset-progress"
+      data-status-url="{{ url_for('refresh_status', job_id=job_id) }}"
+      data-issue-url="{{ url_for('index', date=job_target_date, mode='eink' if eink else None) }}"
+      aria-live="polite"
+    >
+      <div class="typeset-progress-head">
+        <span class="typeset-spinner" id="typeset-spinner" aria-hidden="true"></span>
+        <h2>Typesetting today's edition</h2>
+      </div>
+      <div class="typeset-progress-track" role="progressbar" aria-label="Typesetting progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="typeset-progress-fill" id="typeset-progress-fill"></div>
+      </div>
+      <div class="typeset-progress-meta">
+        <p id="typeset-status">Connecting to the typesetter…</p>
+        <p id="typeset-percentage">0%</p>
+      </div>
+      <ul class="typeset-debug" id="typeset-debug" aria-label="Typesetting messages"></ul>
+      <p class="typeset-timer" id="typeset-timer" hidden></p>
+      <a class="typeset-open-issue" id="typeset-open-issue" hidden>Open generated edition</a>
+    </section>
+    {% endif %}
+
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-super">Multi-Source Wire Synthesis • Zero Algorithm</div>
+      <h1><a href="/?date={{ selected_date }}{% if eink %}&mode=eink{% endif %}">The Daily Broadsheet</a></h1>
+      <div class="weather-strip" aria-label="Daily weather forecast">
+        {% if edition.weather %}
+        <span>{{ edition.weather.location }} forecast</span>
+        <span>{{ edition.weather.condition }}</span>
+        {% if edition.weather.high_f is not none %}<span>High {{ edition.weather.high_f }}°F</span>{% endif %}
+        {% if edition.weather.low_f is not none %}<span>Low {{ edition.weather.low_f }}°F</span>{% endif %}
+        {% if edition.weather.precipitation_probability is not none %}<span>{{ edition.weather.precipitation_probability }}% rain</span>{% endif %}
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+        {% else %}
+        <span>Weather forecast unavailable for this issue</span>
+        {% endif %}
+      </div>
+      <div class="dateline-bar">
+        <span>{{ edition.location }}</span>
+        <span>{{ edition.display_date }}</span>
+        <span>Morning Print</span>
+      </div>
+    </header>
+
+    {% if active_story %}
+      <!-- FULL IN-APP ARTICLE READER VIEW -->
+      <article class="reader-container">
+        <div class="reader-nav-top">
+          <a class="nav-btn" href="/?date={{ selected_date }}{% if eink %}&mode=eink{% endif %}#sec-{{ active_section.id }}">
+            ← Back to Front Page
+          </a>
+        </div>
+
+        <form class="feedback-panel" id="feedback-top" method="post" action="/feedback">
+          <input type="hidden" name="date" value="{{ selected_date }}" />
+          <input type="hidden" name="story_id" value="{{ active_story.id }}" />
+          {% if eink %}<input type="hidden" name="mode" value="eink" />{% endif %}
+          <span>
+            {% if active_feedback %}Thanks — your feedback tunes future {{ active_section.title|lower }} stories.
+            {% else %}Want more stories like this?{% endif %}
+          </span>
+          <div class="feedback-actions">
+            <button type="submit" name="rating" value="up" aria-label="Show me more similar stories" aria-pressed="{{ 'true' if active_feedback == 'up' else 'false' }}">&#128077;</button>
+            <button type="submit" name="rating" value="down" aria-label="Show me fewer similar stories" aria-pressed="{{ 'true' if active_feedback == 'down' else 'false' }}">&#128078;</button>
+          </div>
+        </form>
+
+        <div class="reader-kicker">{{ active_section.title }} • {{ active_section.kicker }}</div>
+        <h2 class="reader-headline">{{ active_story.headline }}</h2>
+        <p class="reader-deck">{{ active_story.deck }}</p>
+
+        <div class="byline">
+          {% if active_section.id == 'sports' %}
+          Sports Desk • {{ active_story.bias_stats.total_sources }} cited reports
+          {% elif active_story.is_full_reprint %}
+          Complete Dispatch from {{ active_story.citations[0].source }} • Full Text
+          {% else %}
+          Synthesized from {{ active_story.bias_stats.total_sources }} Major Outlet{{ 's' if active_story.bias_stats.total_sources != 1 else '' }}
+          • Verified Wire Dispatch
+          {% endif %}
+        </div>
+
+        {% if active_section.show_bias and (active_story.bias_stats.left + active_story.bias_stats.center + active_story.bias_stats.right) > 0 %}
+        <div class="bias-box">
+          <div class="bias-bar">
+            {% if active_story.bias_stats.left_pct > 0 %}
+              <div class="bias-seg-left" data-pct="{{ active_story.bias_stats.left_pct }}"></div>
+            {% endif %}
+            {% if active_story.bias_stats.center_pct > 0 %}
+              <div class="bias-seg-center" data-pct="{{ active_story.bias_stats.center_pct }}"></div>
+            {% endif %}
+            {% if active_story.bias_stats.right_pct > 0 %}
+              <div class="bias-seg-right" data-pct="{{ active_story.bias_stats.right_pct }}"></div>
+            {% endif %}
+          </div>
+          <div class="bias-labels">
+            <span>Left: {{ active_story.bias_stats.left }} ({{ active_story.bias_stats.left_pct }}%)</span>
+            <span>Center: {{ active_story.bias_stats.center }} ({{ active_story.bias_stats.center_pct }}%)</span>
+            <span>Right: {{ active_story.bias_stats.right }} ({{ active_story.bias_stats.right_pct }}%)</span>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if active_story.image %}
+          <img class="reader-hero-img" src="{{ active_story.image }}" alt="" />
+        {% endif %}
+
+        <div class="reader-body">
+          {% if active_story.body_sections %}
+            {% for body_section in active_story.body_sections %}
+            {% set outer_first = loop.first %}
+            <section>
+              {% if body_section.heading %}
+              <h3>{{ body_section.heading }}</h3>
+              {% endif %}
+              {% if body_section.subheading %}
+              <h4 class="section-subhead">{{ body_section.subheading }}</h4>
+              {% endif %}
+              {% if body_section.paragraphs %}
+                {% for para in body_section.paragraphs %}
+                <p {% if outer_first and loop.first %}class="dropcap"{% endif %}>{{ para }}</p>
+                {% endfor %}
+              {% elif body_section.paragraph %}
+                <p {% if outer_first %}class="dropcap"{% endif %}>{{ body_section.paragraph }}</p>
+              {% endif %}
+            </section>
+            {% endfor %}
+          {% else %}
+            {% for para in active_story.paragraphs %}
+              <p {% if loop.first %}class="dropcap"{% endif %}>{{ para }}</p>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        {% if active_section.show_bias %}
+        <div class="framing-box">
+          <h4>Spectrum Framing Comparison</h4>
+          <div class="framing-grid">
+            <div class="framing-col">
+              <span class="framing-tag framing-tag-left">Left-Leaning Emphasis</span>
+              {{ active_story.left_framing }}
+            </div>
+            <div class="framing-col">
+              <span class="framing-tag framing-tag-right">Right-Leaning Emphasis</span>
+              {{ active_story.right_framing }}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Explicit Sources Cited Ledger -->
+        <div class="citations-box">
+          <h4>Explicit Sources Cited ({{ active_story.citations|length }})</h4>
+          <table class="citations-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Outlet</th>
+                <th>{% if active_section.show_bias %}Spectrum{% else %}Source Type{% endif %}</th>
+                <th>Original Headline & Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cite in active_story.citations %}
+              <tr>
+                <td><strong>[{{ cite.num }}]</strong></td>
+                <td>
+                  <strong>{{ cite.source }}</strong>
+                  <div class="cite-meta">{{ cite.domain }}</div>
+                </td>
+                <td><span class="badge-bias">{{ cite.bias_label }}</span></td>
+                <td>
+                  <a href="{{ cite.url }}" target="_blank" rel="noopener">{{ cite.title }}</a>
+                  <div class="cite-meta">
+                    Published: {{ cite.published }} • Full text extracted: {{ 'Yes' if cite.full_text_scraped else 'RSS Summary' }}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <form class="feedback-panel" id="feedback-bottom" method="post" action="/feedback">
+          <input type="hidden" name="date" value="{{ selected_date }}" />
+          <input type="hidden" name="story_id" value="{{ active_story.id }}" />
+          {% if eink %}<input type="hidden" name="mode" value="eink" />{% endif %}
+          <span>
+            {% if active_feedback %}Thanks — your feedback tunes future {{ active_section.title|lower }} stories.
+            {% else %}Want more stories like this?{% endif %}
+          </span>
+          <div class="feedback-actions">
+            <button type="submit" name="rating" value="up" aria-label="Show me more similar stories" aria-pressed="{{ 'true' if active_feedback == 'up' else 'false' }}">&#128077;</button>
+            <button type="submit" name="rating" value="down" aria-label="Show me fewer similar stories" aria-pressed="{{ 'true' if active_feedback == 'down' else 'false' }}">&#128078;</button>
+          </div>
+        </form>
+
+        <div class="reader-nav-bottom">
+          <a class="nav-btn" href="/?date={{ selected_date }}{% if eink %}&mode=eink{% endif %}#sec-{{ active_section.id }}">
+            ← Back to Front Page
+          </a>
+        </div>
+      </article>
+
+    {% else %}
+      <!-- FRONT PAGE BROADSHEET VIEW (1 LEAD + 2 SECONDARY) -->
+      <nav class="section-nav">
+        {% for sec in edition.sections %}
+          <a href="#sec-{{ sec.id }}">{{ sec.title }}</a>
+        {% endfor %}
+      </nav>
+
+      {% for sec in edition.sections %}
+      {% set outer_idx = loop.index0 %}
+      <section class="news-section" id="sec-{{ sec.id }}">
+        <div class="section-header">
+          <div class="section-kicker">{{ sec.kicker }}</div>
+          <h2 class="section-title">{{ sec.title }}</h2>
+        </div>
+
+        {% if sec.stories %}
+          {% set lead = sec.stories[0] %}
+          {% set lead_url = '/?date=' + selected_date + '&article=' + lead.id + ('&mode=eink' if eink else '') %}
+          <article class="lead-article">
+            {% if lead.image %}
+              <a href="{{ lead_url }}">
+                <img src="{{ lead.image }}" alt="" loading="lazy" />
+              </a>
+            {% endif %}
+
+            <h2><a href="{{ lead_url }}">{{ lead.headline }}</a></h2>
+
+            <div class="byline">
+              Sources: {{ lead.citations | map(attribute='source') | join(', ') }}
+            </div>
+
+            {% if sec.show_bias and (lead.bias_stats.left + lead.bias_stats.center + lead.bias_stats.right) > 0 %}
+            <div class="bias-box">
+              <div class="bias-bar">
+                {% if lead.bias_stats.left_pct > 0 %}<div class="bias-seg-left" data-pct="{{ lead.bias_stats.left_pct }}"></div>{% endif %}
+                {% if lead.bias_stats.center_pct > 0 %}<div class="bias-seg-center" data-pct="{{ lead.bias_stats.center_pct }}"></div>{% endif %}
+                {% if lead.bias_stats.right_pct > 0 %}<div class="bias-seg-right" data-pct="{{ lead.bias_stats.right_pct }}"></div>{% endif %}
+              </div>
+              <div class="bias-labels">
+                <span>{{ lead.bias_stats.left }} Left</span>
+                <span>{{ lead.bias_stats.center }} Center</span>
+                <span>{{ lead.bias_stats.right }} Right</span>
+              </div>
+            </div>
+            {% endif %}
+
+            <p class="lead-summary article-preview">
+              {% if lead.body_sections and lead.body_sections[0].paragraphs %}
+                {{ lead.body_sections[0].paragraphs[0] }}
+              {% elif lead.body_sections and lead.body_sections[0].paragraph %}
+                {{ lead.body_sections[0].paragraph }}
+              {% elif lead.paragraphs %}
+                {{ lead.paragraphs[0] }}
+              {% else %}
+                {{ lead.deck }}
+              {% endif %}
+            </p>
+            <a class="read-prompt" href="{{ lead_url }}">Read Full Dispatch ({{ lead.citations|length }} Sources) →</a>
+          </article>
+
+          {% if sec.stories|length > 1 %}
+          <div class="secondary-grid">
+            {% for story in sec.stories[1:3] %}
+            {% set story_url = '/?date=' + selected_date + '&article=' + story.id + ('&mode=eink' if eink else '') %}
+            <article class="secondary-article">
+              <div class="secondary-flex">
+                <div class="secondary-content">
+                  <h3><a href="{{ story_url }}">{{ story.headline }}</a></h3>
+                  <div class="byline">{{ story.citations | map(attribute='source') | join(' • ') }}</div>
+
+                  {% if sec.show_bias and (story.bias_stats.left + story.bias_stats.center + story.bias_stats.right) > 0 %}
+                  <div class="bias-box">
+                    <div class="bias-bar">
+                      {% if story.bias_stats.left_pct > 0 %}<div class="bias-seg-left" data-pct="{{ story.bias_stats.left_pct }}"></div>{% endif %}
+                      {% if story.bias_stats.center_pct > 0 %}<div class="bias-seg-center" data-pct="{{ story.bias_stats.center_pct }}"></div>{% endif %}
+                      {% if story.bias_stats.right_pct > 0 %}<div class="bias-seg-right" data-pct="{{ story.bias_stats.right_pct }}"></div>{% endif %}
+                    </div>
+                    <div class="bias-labels">
+                      <span>{{ story.bias_stats.left }}L</span>
+                      <span>{{ story.bias_stats.center }}C</span>
+                      <span>{{ story.bias_stats.right }}R</span>
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  <p class="secondary-deck article-preview">
+                    {% if story.body_sections and story.body_sections[0].paragraphs %}
+                      {{ story.body_sections[0].paragraphs[0] }}
+                    {% elif story.body_sections and story.body_sections[0].paragraph %}
+                      {{ story.body_sections[0].paragraph }}
+                    {% elif story.paragraphs %}
+                      {{ story.paragraphs[0] }}
+                    {% else %}
+                      {{ story.deck }}
+                    {% endif %}
+                  </p>
+                  <a class="read-prompt" href="{{ story_url }}">Read Full Article →</a>
+                </div>
+
+                {% if story.image %}
+                  <a href="{{ story_url }}">
+                    <img class="secondary-thumb" src="{{ story.image }}" alt="" loading="lazy" />
+                  </a>
+                {% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% else %}
+          <p class="byline">No dispatches filed for this section today.</p>
+        {% endif %}
+
+        {% if sec.albums %}
+        <div class="edition-list">
+          <h3>Top Albums Releasing This Week</h3>
+          <ol>
+            {% for album in sec.albums %}
+            <li>
+              <a href="{{ album.url }}" target="_blank" rel="noopener">{{ album.title }}</a>
+              <small>{{ album.artist }} • {{ album.release_date }}</small>
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
+        {% elif sec.id == 'music' and sec.albums is none %}
+        <div class="edition-list">
+          <h3>Top Albums Releasing This Week</h3>
+          <p class="byline">Album release lookup is temporarily unavailable. Try typesetting again later.</p>
+        </div>
+        {% elif sec.id == 'music' %}
+        <div class="edition-list">
+          <h3>Top Albums Releasing This Week</h3>
+          <p class="byline">No dated album releases were available for this issue week.</p>
+        </div>
+        {% endif %}
+
+        {% include "partials/scoreboard.html" %}
+      </section>
+      {% endfor %}
+    {% endif %}
+
+    <footer class="colophon">
+      Typeset locally at {{ edition.generated_at }} • Engine: {{ edition.model_used }}
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('[data-pct]').forEach(function(el) {
+      el.style.width = el.getAttribute('data-pct') + '%';
+    });
+
+    function updateArticlePreviews() {
+      document.querySelectorAll('.article-preview').forEach(function(preview) {
+        preview.classList.toggle('is-truncated', preview.scrollHeight > preview.clientHeight + 1);
+      });
+    }
+
+    updateArticlePreviews();
+    window.addEventListener('resize', updateArticlePreviews);
+  </script>
+  {% if job_id %}
+  <script>
+    (function() {
+      var panel = document.getElementById('typeset-progress');
+      var progressBar = panel.querySelector('[role="progressbar"]');
+      var fill = document.getElementById('typeset-progress-fill');
+      var status = document.getElementById('typeset-status');
+      var percentage = document.getElementById('typeset-percentage');
+      var spinner = document.getElementById('typeset-spinner');
+      var debugList = document.getElementById('typeset-debug');
+      var timerEl = document.getElementById('typeset-timer');
+      var openIssue = document.getElementById('typeset-open-issue');
+      var seenMessages = 0;
+      var clientStartMs = Date.now();
+
+      function formatDuration(seconds) {
+        var total = Math.max(0, Number(seconds) || 0);
+        if (total >= 60) {
+          var mins = Math.floor(total / 60);
+          var rem = (total % 60).toFixed(1);
+          return mins + 'm ' + rem + 's';
+        }
+        return total.toFixed(1) + 's';
+      }
+
+      function render(job) {
+        var value = Math.max(0, Math.min(100, Number(job.percentage) || 0));
+        fill.style.width = value + '%';
+        progressBar.setAttribute('aria-valuenow', String(value));
+        percentage.textContent = value + '%';
+        status.textContent = job.error ? 'Typesetting failed: ' + job.error : job.status;
+        (job.messages || []).slice(seenMessages).forEach(function(message) {
+          var item = document.createElement('li');
+          item.textContent = message;
+          debugList.appendChild(item);
+        });
+        seenMessages = (job.messages || []).length;
+
+        if (job.complete) {
+          spinner.hidden = true;
+          var durationText = job.elapsed_display || formatDuration(
+            job.elapsed_seconds !== null && job.elapsed_seconds !== undefined
+              ? job.elapsed_seconds
+              : (Date.now() - clientStartMs) / 1000
+          );
+          timerEl.textContent = 'Generation time: ' + durationText;
+          timerEl.hidden = false;
+          openIssue.hidden = Boolean(job.error);
+          openIssue.href = panel.getAttribute('data-issue-url');
+        }
+        return !job.complete;
+      }
+
+      function poll() {
+        fetch(panel.getAttribute('data-status-url'), {cache: 'no-store'})
+          .then(function(response) {
+            if (!response.ok) {
+              throw new Error('Status request returned ' + response.status);
+            }
+            return response.json();
+          })
+          .then(function(job) {
+            if (render(job)) {
+              window.setTimeout(poll, 800);
+            }
+          })
+          .catch(function(error) {
+            spinner.hidden = true;
+            status.textContent = 'Could not load typesetting status: ' + error.message;
+          });
+      }
+
+      poll();
+    })();
+  </script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='sports-scoreboard.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Secrets & local configuration
+.env
+*.pem
+*.key
+
+# Python virtual environment & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local runtime data & generated editions
+editions/
+feedback.json
+social_exports/
+social_interests.json
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db

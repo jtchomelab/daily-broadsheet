@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>daily-broadsheet — Complete Tech Stack & Architecture</title>
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --paper: #fffdf9;
+      --ink: #1a1917;
+      --muted: #5c5852;
+      --rule: #d6cfc2;
+      --accent: #1d4ed8;
+      --badge-bg: #f0ece3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    header {
+      border-top: 4px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 18px 0;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    header .sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .layer {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--ink);
+      border-radius: 6px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .layer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .layer-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .layer-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--badge-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 8px;
+      background: var(--badge-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .card-body h3 {
+      margin: 0 0 2px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .card-body .file {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .card-body p {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .flow-arrow {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="sub">System Architecture &amp; Dependency Map</div>
+        <h1>daily-broadsheet Tech Stack</h1>
+      </div>
+      <div class="sub">Zero-Billing Multi-Gemini Pipeline • Python 3.10+</div>
+    </header>
+
+    <div class="pipeline">
+
+      <!-- LAYER 1: DEV & RUNTIME -->
+      <section class="layer">
+        <div class="layer-header">
+          <h2 class="layer-title">1. Runtime, Environment &amp; Developer Tooling</h2>
+          <span class="layer-tag">Local Host (Windows)</span>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="logos:python"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Python 3.10+ (.venv)</h3>
+              <span class="file">.venv/Scripts/python.exe</span>
+              <p>Isolated virtual environment executing ingestion, clustering, synthesis, and web serving.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="logos:visual-studio-code"></iconify-icon></div>
+            <div class="card-body">
+              <h3>VS Code + Pylance</h3>
+              <span class="file">.vscode/settings.json</span>
+              <p>IDE with Pylance static analysis, workspace path resolution, and cSpell editorial dictionary.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="mdi:file-key-outline" style="color:#b45309"></iconify-icon></div>
+            <div class="card-body">
+              <h3>.env &amp; settings.py</h3>
+              <span class="file">settings.py • .env</span>
+              <p>Manages AI Studio API key, <code>GEMINI_FREE_MODEL_POOL</code>, thinking level, and rate pacing.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flow-arrow">▼ INGESTS &amp; SCRAPES FEEDS, SCORES, ALBUMS &amp; FORECASTS ▼</div>
+
+      <!-- LAYER 2: DATA INGESTION & EXTERNAL APIS -->
+      <section class="layer">
+        <div class="layer-header">
+          <h2 class="layer-title">2. Data Ingestion, Web Extraction &amp; External APIs</h2>
+          <span class="layer-tag">~85 RSS Feeds + 3 REST APIs</span>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="mdi:rss-box" style="color:#ea580c"></iconify-icon></div>
+            <div class="card-body">
+              <h3>feedparser</h3>
+              <span class="file">feed_sources.py</span>
+              <p>Parses ~85 RSS/Atom feeds tagged across Left (L), Center (C), Right (R), and Institutional (I) outlets.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="mdi:swap-horizontal-bold" style="color:#0284c7"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Requests HTTP Client</h3>
+              <span class="file">feed_sources.py • daily_paper.py</span>
+              <p>Fetches XML feeds, ESPN JSON schedules, MusicBrainz release metadata, and weather endpoints.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="mdi:file-document-outline" style="color:#059669"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Trafilatura</h3>
+              <span class="file">daily_paper.py • feed_sources.py</span>
+              <p>Extracts full-article body text up to 18,000 chars while stripping ads and web boilerplate.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="devicon:html5"></iconify-icon></div>
+            <div class="card-body">
+              <h3>BeautifulSoup4 (bs4)</h3>
+              <span class="file">daily_paper.py • feed_sources.py</span>
+              <p>Parses HTML metadata to upgrade RSS thumbnails to high-resolution <code>og:image</code> / <code>twitter:image</code> hero photos.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="simple-icons:espn" style="color:#cc0000"></iconify-icon></div>
+            <div class="card-body">
+              <h3>ESPN Scoreboard API</h3>
+              <span class="file">sports_desk.py</span>
+              <p>Pulls 7-day completed scores &amp; team logos for NBA, NFL, CFB, NHL, Serie A, MLS, and Premier League.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="simple-icons:musicbrainz" style="color:#ba478f"></iconify-icon></div>
+            <div class="card-body">
+              <h3>MusicBrainz WS/2 API</h3>
+              <span class="file">daily_paper.py</span>
+              <p>Queries official U.S. album releases in the issue week and ranks the top 5 major-label releases.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="mdi:weather-partly-cloudy" style="color:#2563eb"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Weather Forecast Service</h3>
+              <span class="file">weather.py</span>
+              <p>Fetches issue-day forecast data rendered on the front-page broadsheet masthead.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flow-arrow">▼ CLUSTERS STORIES &amp; VALIDATES STRUCTURED AI SYNTHESIS ▼</div>
+
+      <!-- LAYER 3: EDITORIAL ENGINE & GEMINI ROTATION -->
+      <section class="layer">
+        <div class="layer-header">
+          <h2 class="layer-title">3. Editorial Engine, Pydantic Schemas &amp; Multi-Gemini AI Pool</h2>
+          <span class="layer-tag">Google AI Studio Free Tier</span>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="logos:google-gemini"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Google Gen AI SDK</h3>
+              <span class="file">google-genai • settings.py</span>
+              <p>Rotates per-story across <code>gemini-4-hydrogen</code>, <code>gemini-3.8-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3-flash-preview</code>, <code>gemini-3.5-flash-lite</code>, and <code>gemini-3.1-flash-lite</code>.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="simple-icons:pydantic" style="color:#e92063"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Pydantic v2 Schemas</h3>
+              <span class="file">SynthesizedArticle • SportsDigest</span>
+              <p>Enforces strict JSON schema outputs: headline, standfirst deck, 4–5 thematic body sections, and L/R framing analysis.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="mdi:newspaper-variant-multiple-outline" style="color:#1e293b"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Broadsheet Synthesis Engine</h3>
+              <span class="file">daily_paper.py • sports_desk.py</span>
+              <p>Jaccard headline clustering, 15-year specialist journalist personas, strict source-only grounding, and U.S. transit lead ranking.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flow-arrow">▼ PERSISTS EDITIONS &amp; SERVES BROADSHEET READER ▼</div>
+
+      <!-- LAYER 4: STORAGE & PRESENTATION -->
+      <section class="layer">
+        <div class="layer-header">
+          <h2 class="layer-title">4. Local Persistence &amp; Interactive Broadsheet Web UI</h2>
+          <span class="layer-tag">Localhost Web App</span>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="logos:json"></iconify-icon></div>
+            <div class="card-body">
+              <h3>JSON Edition &amp; Feedback Store</h3>
+              <span class="file">editions/*.json • feedback_store.py</span>
+              <p>Zero-database file persistence storing daily typeset issues and reader upvote/downvote ranking weights.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="logos:flask"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Flask + Werkzeug Server</h3>
+              <span class="file">paper_ui.py</span>
+              <p>Serves routes, spawns background typesetting threads, and exposes <code>/refresh/status/&lt;job_id&gt;</code> progress endpoints.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="simple-icons:jinja" style="color:#b41717"></iconify-icon></div>
+            <div class="card-body">
+              <h3>Jinja2 Template Engine</h3>
+              <span class="file">templates/paper.html</span>
+              <p>Server-renders multi-column broadsheet layouts, bias spectrum bars, scorecards, and weekly U.S. albums.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="icon-box"><iconify-icon icon="logos:javascript"></iconify-icon></div>
+            <div class="card-body">
+              <h3>HTML5, CSS3 &amp; Vanilla JS</h3>
+              <span class="file">templates/paper.html</span>
+              <p>Handles live progress bar polling, section filtering, feedback buttons, and responsive broadsheet typography.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>
